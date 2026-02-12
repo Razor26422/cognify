@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cognify — Full Screen Demo</title>
+  <style>
+    :root{
+      --bg1:#061d33;
+      --bg2:#0b3a66;
+      --bg3:#0f4b82;
+
+      --card: rgba(255,255,255,.92);
+      --card2: rgba(255,255,255,.78);
+
+      --stroke: rgba(255,255,255,.18);
+      --ink:#0f172a;
+
+      --muted: rgba(15,23,42,.70);
+      --muted2: rgba(15,23,42,.55);
+
+      --brand:#0b3a66;
+      --brand2:#0f4b82;
+      --good:#16a34a;
+
+      --shadow: 0 18px 55px rgba(0,0,0,.28);
+      --shadow2: 0 10px 28px rgba(2,8,23,.18);
+
+      --rXL: 34px;
+      --rL: 22px;
+      --rM: 16px;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --ui: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    body.readability * { letter-spacing: .02em; }
+    body.readability .h1, body.readability .h2, body.readability .h3 { letter-spacing: .01em; }
+
+    /* FULLSCREEN + no "navy space" behind */
+    body{
+      margin:0;
+      font-family: var(--ui);
+      height:100vh;
+      width:100vw;
+      background:#000;
+      overflow:hidden;
+      padding:0;
+      display:block;
+    }
+
+    /* FULLSCREEN container */
+    .ipad{
+      width:100vw;
+      height:100vh;
+      border-radius:0;
+      position:relative;
+      box-shadow:none;
+      border:none;
+      overflow:hidden;
+      background:
+        radial-gradient(560px 260px at 18% 14%, rgba(56,189,248,.22), transparent 65%),
+        radial-gradient(640px 280px at 86% 22%, rgba(99,102,241,.18), transparent 60%),
+        linear-gradient(180deg, var(--bg3), var(--bg1));
+    }
+
+    .ipad.sanctuary{
+      background:
+        radial-gradient(700px 320px at 20% 15%, rgba(34,211,238,.16), transparent 65%),
+        radial-gradient(680px 320px at 88% 24%, rgba(167,139,250,.14), transparent 62%),
+        linear-gradient(180deg, #051a2d, #031425);
+    }
+
+    /* Removed iPad bezel/camera look */
+    .bezel, .camera{ display:none !important; }
+
+    .app{
+      height:100%;
+      display:grid;
+      grid-template-columns: 290px 1fr;
+      gap: 18px;
+      padding: 18px;
+      box-sizing:border-box;
+    }
+
+    .sidebar{
+      border-radius: var(--rXL);
+      background: rgba(255,255,255,.12);
+      border:1px solid var(--stroke);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow2);
+      display:flex;
+      flex-direction:column;
+      padding:16px;
+      gap:14px;
+      min-width: 260px;
+    }
+
+    .brand{
+      padding:14px 14px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.16);
+      color: rgba(255,255,255,.92);
+    }
+    .brand .h2{
+      margin:0;
+      font-weight:1000;
+      letter-spacing:.12em;
+      font-size:14px;
+    }
+    .brand .sub{
+      margin-top:6px;
+      font-size:12px;
+      color: rgba(255,255,255,.78);
+      line-height:1.2;
+    }
+
+    .seg{
+      display:flex; gap:6px;
+      padding:6px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.08);
+    }
+    .seg button{
+      flex:1;
+      border:none; cursor:pointer;
+      padding:10px 10px;
+      border-radius: 14px;
+      background: transparent;
+      color: rgba(255,255,255,.88);
+      font-weight:900;
+      font-size:12px;
+      transition: .18s ease;
+    }
+    .seg button.active{
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      box-shadow: 0 8px 20px rgba(0,0,0,.18);
+    }
+
+    .nav{
+      display:flex; flex-direction:column; gap:8px;
+      padding: 2px;
+      margin-top:2px;
+      flex:1;
+    }
+
+    .nav button{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      cursor:pointer;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      padding: 12px 12px;
+      color: rgba(255,255,255,.92);
+      transition: .18s ease;
+      font-weight:900;
+    }
+    .nav button:hover{ background: rgba(255,255,255,.10); transform: translateY(-1px); }
+    .nav button.active{
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      border-color: rgba(255,255,255,.65);
+    }
+    .nav .left{ display:flex; align-items:center; gap:10px; font-size:13px; }
+    .ico{
+      width:28px; height:28px;
+      display:grid; place-items:center;
+      border-radius: 12px;
+      background: rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.16);
+      font-weight:900;
+      font-family: var(--mono);
+    }
+    .nav button.active .ico{
+      background: rgba(15,23,42,.06);
+      border-color: rgba(15,23,42,.10);
+    }
+    .chev{ opacity:.8; font-weight:900; }
+
+    .toggles{ display:flex; flex-direction:column; gap:8px; }
+    .toggle{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      padding:12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      color: rgba(255,255,255,.90);
+      cursor:pointer;
+      user-select:none;
+    }
+    .toggle .tleft{ display:flex; gap:10px; align-items:flex-start; }
+    .toggle .tmeta{ line-height:1.2; }
+    .toggle .tname{ font-weight:950; font-size:12px; }
+    .toggle .tdesc{ font-size:11px; opacity:.80; margin-top:3px; }
+
+    .switch{
+      width:52px; height:30px;
+      background: rgba(255,255,255,.25);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      position:relative;
+      transition:.18s ease;
+      flex:0 0 auto;
+    }
+    .switch::after{
+      content:"";
+      width:24px; height:24px;
+      border-radius:999px;
+      background:white;
+      position:absolute;
+      top:2px; left:2px;
+      transition:.18s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.22);
+    }
+    .switch.on{
+      background: rgba(255,255,255,.85);
+      border-color: rgba(255,255,255,.65);
+    }
+    .switch.on::after{ left:26px; background: var(--ink); }
+
+    .main{
+      border-radius: var(--rXL);
+      background: var(--card2);
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-width: 0;
+    }
+
+    .topbar{
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(15,23,42,.08);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar .titles .kicker{
+      font-size:12px;
+      color: rgba(15,23,42,.62);
+      font-weight:900;
+    }
+    .topbar .titles .h1{
+      margin-top:2px;
+      font-size:22px;
+      font-weight:1000;
+      color: var(--ink);
+      letter-spacing: -.01em;
+    }
+
+    .chips{
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .chip{
+      display:flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.90);
+      border: 1px solid rgba(15,23,42,.10);
+      color: rgba(15,23,42,.82);
+      font-weight:950;
+      font-size:12px;
+      box-shadow: 0 8px 18px rgba(2,8,23,.08);
+    }
+    .dot{ width:8px; height:8px; border-radius:999px; background: var(--good); }
+
+    .content{ padding: 18px; overflow:auto; flex:1; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card{
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(15,23,42,.10);
+      border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(2,8,23,.10);
+      padding: 16px;
+    }
+    .card .h3{
+      margin:0;
+      font-size:14px;
+      font-weight:1000;
+      color: var(--ink);
+      letter-spacing:-.01em;
+    }
+    .card .p{
+      margin-top:8px;
+      color: rgba(15,23,42,.70);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius: 16px;
+      padding: 11px 12px;
+      font-weight:1000;
+      font-size:13px;
+      transition: .18s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn.primary{
+      background: linear-gradient(180deg, #0b3a66, #083154);
+      color:white;
+      box-shadow: 0 12px 26px rgba(11,58,102,.35);
+    }
+    .btn.primary:hover{ transform: translateY(-1px); opacity:.96; }
+    .btn.ghost{
+      background: rgba(15,23,42,.06);
+      border: 1px solid rgba(15,23,42,.10);
+      color: rgba(15,23,42,.86);
+    }
+    .btn.ghost:hover{ transform: translateY(-1px); background: rgba(15,23,42,.08); }
+
+    .flow{ display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+
+    .step{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-radius: 18px;
+      padding: 12px 12px;
+      background: rgba(248,250,252,.95);
+      border: 1px solid rgba(15,23,42,.10);
+      cursor:pointer;
+      transition: .16s ease;
+    }
+    .step:hover{ transform: translateY(-1px); box-shadow: 0 10px 20px rgba(2,8,23,.10); }
+    .step .left{ display:flex; align-items:center; gap:12px; }
+    .badge{
+      width:40px; height:40px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      background: rgba(11,58,102,.08);
+      border:1px solid rgba(11,58,102,.18);
+      font-weight:1000;
+      color: var(--brand);
+      font-family: var(--mono);
+    }
+    .meta .title{ font-weight:1000; color: var(--ink); font-size:13px; }
+    .meta .desc{ margin-top:2px; font-size:12px; color: rgba(15,23,42,.70); }
+    .mins{
+      font-weight:1000;
+      color: rgba(15,23,42,.85);
+      font-size:12px;
+      white-space:nowrap;
+      display:flex; gap:8px; align-items:center;
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: rgba(11,58,102,.08);
+      border: 1px solid rgba(11,58,102,.16);
+      color: rgba(11,58,102,.92);
+      font-weight:1000;
+      font-size:12px;
+    }
+
+    .split{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 14px;
+    }
+
+    .timer{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(248,250,252,.95);
+    }
+    .tleft .tname{ font-weight:1000; color: var(--ink); font-size:13px; }
+    .tleft .tsub{ margin-top:2px; font-size:12px; color: rgba(15,23,42,.70); }
+    .tclock{
+      font-weight:1000;
+      font-size:22px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+    }
+    .controls{ display:flex; gap:10px; margin-top:10px; }
+    .controls .btn{ flex:1; }
+
+    .input, textarea{
+      width:100%;
+      box-sizing:border-box;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.14);
+      background: white;
+      padding: 10px 12px;
+      font-size:13px;
+      outline:none;
+      color: var(--ink);
+    }
+    textarea{ resize:none; min-height:110px; }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top:10px;
+    }
+    .kpi .box{
+      border-radius: 18px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(248,250,252,.98);
+      padding: 12px;
+    }
+    .kpi .lab{ font-size:11px; color: rgba(15,23,42,.62); font-weight:950; }
+    .kpi .val{ margin-top:4px; font-size:18px; font-weight:1000; color: var(--ink); }
+
+    .tiles{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    .tile{
+      border-radius: 18px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(248,250,252,.98);
+      padding: 12px 10px;
+      cursor:pointer;
+      font-weight:1000;
+      text-align:center;
+      transition:.16s ease;
+      user-select:none;
+    }
+    .tile:hover{ transform: translateY(-1px); box-shadow: 0 10px 18px rgba(2,8,23,.10); }
+
+    .built{
+      margin-top:10px;
+      border-radius: 18px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(248,250,252,.98);
+      padding: 12px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .built .word{
+      font-size:22px; font-weight:1000; color: var(--ink);
+      letter-spacing: .02em;
+    }
+
+    .small{
+      font-size:11px;
+      color: rgba(15,23,42,.62);
+      font-weight:900;
+      line-height:1.25;
+    }
+
+    @media (max-width: 920px){
+      .app{ grid-template-columns: 1fr; }
+      .sidebar{ display:none; }
+      .main{ border-radius: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ipad" id="ipad">
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="h2">COGNIFY</div>
+          <div class="sub">Sanctuary learning + integrated assistive tech</div>
+        </div>
+
+        <div class="seg" aria-label="Role tabs">
+          <button id="roleStudent" class="active" onclick="setRole('student')">Student</button>
+          <button id="roleTutor" onclick="setRole('tutor')">Tutor</button>
+          <button id="roleParent" onclick="setRole('parent')">Parent</button>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <button id="navDashboard" class="active" onclick="go('dashboard')">
+            <div class="left"><div class="ico">⌂</div>Dashboard</div>
+            <div class="chev">›</div>
+          </button>
+          <button id="navSession" onclick="go('session')">
+            <div class="left"><div class="ico">▶</div>Session</div>
+            <div class="chev">›</div>
+          </button>
+          <button id="navProgress" onclick="go('progress')">
+            <div class="left"><div class="ico">↗</div>Progress</div>
+            <div class="chev">›</div>
+          </button>
+          <button id="navMessages" onclick="go('messages')">
+            <div class="left"><div class="ico">✉</div>Messages</div>
+            <div class="chev">›</div>
+          </button>
+          <button id="navSettings" onclick="go('settings')">
+            <div class="left"><div class="ico">⚙</div>Settings</div>
+            <div class="chev">›</div>
+          </button>
+        </nav>
+
+        <div class="toggles">
+          <div class="toggle" onclick="toggleSanctuary()">
+            <div class="tleft">
+              <div class="ico">☾</div>
+              <div class="tmeta">
+                <div class="tname">Sanctuary Mode</div>
+                <div class="tdesc">Calm visuals + reduced stimulation</div>
+              </div>
+            </div>
+            <div class="switch" id="swSanctuary"></div>
+          </div>
+
+          <div class="toggle" onclick="toggleReadability()">
+            <div class="tleft">
+              <div class="ico">Aa</div>
+              <div class="tmeta">
+                <div class="tname">Readability Mode</div>
+                <div class="tdesc">Extra spacing + clarity</div>
+              </div>
+            </div>
+            <div class="switch" id="swReadability"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main">
+        <div class="topbar">
+          <div class="titles">
+            <div class="kicker" id="kicker">Student View • Standard</div>
+            <div class="h1" id="title">Dashboard</div>
+          </div>
+          <div class="chips">
+            <div class="chip"><span class="dot"></span><span id="chipStatus">Ready</span></div>
+            <div class="chip">Confidence: <span id="chipConfidence">74</span></div>
+            <div class="chip">Streak: <span id="chipStreak">6</span> days</div>
+            <button class="btn ghost" onclick="requestFS()">Full Screen</button>
+          </div>
+        </div>
+
+        <div class="content" id="content"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      role: "student",
+      page: "dashboard",
+      sanctuary: false,
+      readability: false,
+      confidence: 74,
+      streak: 6,
+      studentName: "Aiden",
+      activeStepId: null,
+      timer: { running:false, remaining:0, interval:null }
+    };
+
+    const STEPS = [
+      { id:"goal",  icon:"🎯", title:"Goal Setting", mins:5,  desc:"Set intention & review prior wins" },
+      { id:"decode",icon:"🔤", title:"Decoding Practice", mins:15, desc:"Structured phonics & fluency work" },
+      { id:"multi", icon:"✋", title:"Multi-Sensory App", mins:20, desc:"Tactile & auditory reinforcement" },
+      { id:"game",  icon:"🎮", title:"Gamified Review", mins:10, desc:"High-energy concept check" },
+      { id:"log",   icon:"📈", title:"Progress Log", mins:5,  desc:"Track mastery & build confidence" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    function requestFS(){
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen();
+    }
+
+    function setActiveNav(){
+      const ids = ["Dashboard","Session","Progress","Messages","Settings"];
+      ids.forEach(x => $("nav"+x).classList.remove("active"));
+      const map = { dashboard:"Dashboard", session:"Session", progress:"Progress", messages:"Messages", settings:"Settings" };
+      $("nav"+map[state.page]).classList.add("active");
+    }
+
+    function setTopbar(){
+      const roleName = state.role === "student" ? "Student View"
+                     : state.role === "tutor"   ? "Tutor View"
+                     : "Parent View";
+      $("kicker").textContent = `${roleName} • ${state.sanctuary ? "Sanctuary" : "Standard"}`;
+      $("title").textContent = (
+        state.page === "dashboard" ? "Dashboard" :
+        state.page === "session"   ? (state.activeStepId ? "Session Step" : "Session Flow") :
+        state.page === "progress"  ? "Progress" :
+        state.page === "messages"  ? "Messages" :
+        "Settings"
+      );
+      $("chipConfidence").textContent = state.confidence;
+      $("chipStreak").textContent = state.streak;
+      $("chipStatus").textContent = state.timer.running ? "In Session" : "Ready";
+    }
+
+    function setRole(role){
+      state.role = role;
+      $("roleStudent").classList.toggle("active", role==="student");
+      $("roleTutor").classList.toggle("active", role==="tutor");
+      $("roleParent").classList.toggle("active", role==="parent");
+      render();
+    }
+
+    function go(page){
+      state.page = page;
+      if(page !== "session") stopTimer();
+      if(page !== "session") state.activeStepId = null;
+      setActiveNav();
+      render();
+    }
+
+    function toggleSanctuary(){
+      state.sanctuary = !state.sanctuary;
+      $("swSanctuary").classList.toggle("on", state.sanctuary);
+      $("ipad").classList.toggle("sanctuary", state.sanctuary);
+      setTopbar();
+    }
+
+    function toggleReadability(){
+      state.readability = !state.readability;
+      $("swReadability").classList.toggle("on", state.readability);
+      document.body.classList.toggle("readability", state.readability);
+    }
+
+    function bumpConfidence(n){
+      state.confidence = Math.max(0, Math.min(100, state.confidence + n));
+      $("chipConfidence").textContent = state.confidence;
+    }
+
+    function fmtMMSS(sec){
+      sec = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(sec/60)).padStart(2,"0");
+      const s = String(sec%60).padStart(2,"0");
+      return `${m}:${s}`;
+    }
+
+    function startTimerForStep(stepId){
+      const step = STEPS.find(s => s.id===stepId);
+      if(!step) return;
+      state.activeStepId = stepId;
+      state.page = "session";
+      setActiveNav();
+      state.timer.remaining = step.mins * 60;
+      state.timer.running = false;
+      render();
+    }
+
+    function toggleTimer(){
+      if(!state.activeStepId) return;
+      if(state.timer.running){
+        stopTimer(false);
+      } else {
+        state.timer.running = true;
+        state.timer.interval = setInterval(() => {
+          state.timer.remaining--;
+          if(state.timer.remaining <= 0){
+            state.timer.remaining = 0;
+            stopTimer(true);
+            bumpConfidence(1);
+          }
+          const clock = $("clock");
+          if(clock) clock.textContent = fmtMMSS(state.timer.remaining);
+          setTopbar();
+        }, 1000);
+        setTopbar();
+        const btn = $("btnStartPause");
+        if(btn) btn.textContent = "Pause";
+      }
+    }
+
+    function stopTimer(ended=false){
+      if(state.timer.interval) clearInterval(state.timer.interval);
+      state.timer.interval = null;
+      state.timer.running = false;
+      const btn = $("btnStartPause");
+      if(btn) btn.textContent = "Start";
+      if(ended){
+        state.streak += 1;
+        $("chipStreak").textContent = state.streak;
+      }
+      setTopbar();
+    }
+
+    function screenDashboard(){
+      if(state.role !== "student"){
+        return `
+          <div class="grid">
+            <div class="card" style="grid-column: span 12;">
+              <div class="h3">${state.role === "tutor" ? "Tutor Overview" : "Parent Portal"}</div>
+              <div class="p">View sessions, progress trends, and communication in one place.</div>
+            </div>
+            ${state.role === "tutor" ? tutorDashboardCards() : parentDashboardCards()}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid">
+          <div class="card" style="grid-column: span 7;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="h3">Today’s Session</div>
+                <div class="p">Tap a step to open the activity and start the timer.</div>
+              </div>
+              <span class="pill">Structured Flow</span>
+            </div>
+
+            <div class="flow">
+              ${STEPS.map((s,i)=>`
+                <div class="step" onclick="startTimerForStep('${s.id}')">
+                  <div class="left">
+                    <div class="badge">${s.icon}</div>
+                    <div class="meta">
+                      <div class="title">${i+1}. ${s.title}</div>
+                      <div class="desc">${s.desc}</div>
+                    </div>
+                  </div>
+                  <div class="mins">${s.mins} min <span style="opacity:.55">›</span></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 5;">
+            <div class="h3">Snapshot</div>
+            <div class="p">Confidence + skill indicators update throughout the session.</div>
+
+            <div class="kpi">
+              <div class="box"><div class="lab">Confidence</div><div class="val">${state.confidence}</div></div>
+              <div class="box"><div class="lab">Fluency</div><div class="val">112 wpm</div></div>
+              <div class="box"><div class="lab">Accuracy</div><div class="val">91%</div></div>
+            </div>
+
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn primary" onclick="bumpConfidence(2); demoToast('A('Logged')">Log Win (+2)</button>
+              <button class="btn ghost" onclick="go('progress')">View Progress</button>
+            </div>
+
+            <div style="margin-top:12px;" class="small">
+              Sanctuary Mode and Readability Mode are available in the sidebar.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function screenSessionFlow(){
+      if(state.activeStepId){
+        return screenStep(state.activeStepId);
+      }
+
+      return `
+        <div class="grid">
+          <div class="card" style="grid-column: span 12;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div>
+                <div class="h3">Session Flow</div>
+                <div class="p">Select a step to open the activity screen.</div>
+              </div>
+              <button class="btn primary" onclick="startTimerForStep('goal')">Start Session</button>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 7;">
+            <div class="h3">Steps</div>
+            <div class="flow">
+              ${STEPS.map((s,i)=>`
+                <div class="step" onclick="startTimerForStep('${s.id}')">
+                  <div class="left">
+                    <div class="badge">${s.icon}</div>
+                    <div class="meta">
+                      <div class="title">${i+1}. ${s.title}</div>
+                      <div class="desc">${s.desc}</div>
+                    </div>
+                  </div>
+                  <div class="mins">${s.mins} min <span style="opacity:.55">›</span></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 5;">
+            <div class="h3">Session Tools</div>
+            <div class="p">
+              • Timer + step tracking<br/>
+              • Multi-sensory interaction<br/>
+              • Gamified checks<br/>
+              • Reflection + log capture<br/>
+              • Progress reporting views
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function screenStep(stepId){
+      const step = STEPS.find(s => s.id===stepId);
+      if(!step) return screenSessionFlow();
+
+      let activityHTML = "";
+
+      if(stepId==="goal"){
+        activityHTML = `
+          <div class="card">
+            <div class="h3">Goal Setting</div>
+            <div class="p">Set the intention for this session and record one win.</div>
+            <div style="margin-top:10px;">
+              <div class="small">Session Goal</div>
+              <input class="input" id="goalText" value="Decode vowel teams (ai/ea/oa) with 90% accuracy." />
+            </div>
+            <div style="margin-top:10px;">
+              <div class="small">Prior Win</div>
+              <input class="input" id="winText" value="I finished reading without giving up." />
+            </div>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+              <button class="btn primary" onclick="bumpConfidence(1); demoToast('Saved')">Save</button>
+              <button class="btn ghost" onclick="startTimerForStep('decode')">Next</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if(stepId==="decode"){
+        activityHTML = `
+          <div class="card">
+            <div class="h3">Decoding Practice</div>
+            <div class="p">Tap words to log a practice attempt.</div>
+            <div class="tiles">
+              ${["team","leaf","dream","reach","peach","stream","treat","clean","speak","beach","reason","repeat"].map(w=>`
+                <div class="tile" onclick="demoToast('Logged: ${w}')">${w}</div>
+              `).join("")}
+            </div>
+            <div class="built">
+              <div>
+                <div class="small">Speech Capture (Demo)</div>
+                <div class="word" style="font-size:16px;">Speak-to-text</div>
+              </div>
+              <button class="btn primary" onclick="demoToast('Listening… (demo)')">Start Mic</button>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+              <button class="btn ghost" onclick="startTimerForStep('multi')">Next</button>
+              <button class="btn primary" onclick="bumpConfidence(2); demoToast('Completed')">Complete</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if(stepId==="multi"){
+        activityHTML = `
+          <div class="card">
+            <div class="h3">Multi-Sensory Word Builder</div>
+            <div class="p">Tap tiles to build a word.</div>
+
+            <div class="tiles">
+              ${["c","o","a","ch","t","r","ai","ea","oa","sh","p","l"].map(t=>`
+                <div class="tile" onclick="addTile('${t}')">${t}</div>
+              `).join("")}
+            </div>
+
+            <div class="built">
+              <div>
+                <div class="small">Built word</div>
+                <div class="word" id="builtWord">—</div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button class="btn ghost" onclick="resetBuilt()">Reset</button>
+                <button class="btn primary" onclick="demoToast('Audio played (demo)')">Play Sound</button>
+              </div>
+            </div>
+
+            <div style="margin-top:10px; display:flex; gap:10px;">
+              <button class="btn ghost" onclick="startTimerForStep('game')">Next</button>
+              <button class="btn primary" onclick="bumpConfidence(2); demoToast('Completed')">Complete</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if(stepId==="game"){
+        activityHTML = `
+          <div class="card">
+            <div class="h3">Gamified Review</div>
+            <div class="p">Quick concept check.</div>
+
+            <div class="card" style="padding:12px; background: rgba(248,250,252,.98);">
+              <div class="small">Question</div>
+              <div style="font-weight:1000; color: var(--ink); margin-top:6px;">
+                Which vowel team makes the long “a” sound?
+              </div>
+              <div style="display:flex; gap:10px; margin-top:10px;">
+                <button class="btn ghost" onclick="demoToast('Try again')">ea</button>
+                <button class="btn primary" onclick="bumpConfidence(2); demoToast('Correct')">ai</button>
+                <button class="btn ghost" onclick="demoToast('Try again')">oa</button>
+              </div>
+            </div>
+
+            <div style="margin-top:10px; display:flex; gap:10px;">
+              <button class="btn ghost" onclick="startTimerForStep('log')">Next</button>
+              <button class="btn primary" onclick="bumpConfidence(1); demoToast('Saved')">Save Score</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if(stepId==="log"){
+        activityHTML = `
+          <div class="card">
+            <div class="h3">Progress Log</div>
+            <div class="p">Record the session outcome and next step.</div>
+            <textarea id="logText">Today I stayed calm and finished the decoding step. I want to keep practicing “ea” words slowly.</textarea>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+              <button class="btn primary" onclick="bumpConfidence(3); demoToast('Saved')">Save Log</button>
+              <button class="btn ghost" onclick="go('progress')">View Progress</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid">
+          <div class="card" style="grid-column: span 12;">
+            <div class="timer">
+              <div class="tleft">
+                <div class="tname">${step.icon} ${step.title}</div>
+                <div class="tsub">${step.desc}</div>
+              </div>
+              <div class="tclock" id="clock">${fmtMMSS(state.timer.remaining || (step.mins*60))}</div>
+            </div>
+
+            <div class="controls">
+              <button class="btn ghost" onclick="state.activeStepId=null; state.page='session'; stopTimer(); render();">Back</button>
+              <button class="btn primary" id="btnStartPause" onclick="toggleTimer()">Start</button>
+              <button class="btn ghost" onclick="bumpConfidence(1); demoToast('Logged')">Log Win</button>
+            </div>
+          </div>
+
+          <div style="grid-column: span 12;" class="split">
+            ${activityHTML}
+            ${rightPanelForStep(stepId)}
+          </div>
+        </div>
+      `;
+    }
+
+    function rightPanelForStep(stepId){
+      const notes = {
+        goal:  ["Clear intention","Positive momentum","Confidence baseline"],
+        decode: ["Structured practice","Fluency tracking","Pattern detection"],
+        multi: ["Tactile reinforcement","Auditory cues","Retention support"],
+        game: ["Fast feedback","Motivation loop","Skill check"],
+        log:  ["Reflection capture","Progress history","Report-ready notes"]
+      };
+      const list = notes[stepId] || [];
+      return `
+        <div class="card">
+          <div class="h3">Overview</div>
+          <div class="p">Session metrics update as steps are completed.</div>
+
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+            ${list.map(x=>`
+              <div class="step" style="cursor:default;">
+                <div class="left">
+                  <div class="badge">✓</div>
+                  <div class="meta">
+                    <div class="title">${x}</div>
+                    <div class="desc">Tracked in the session record</div>
+                  </div>
+                </div>
+                <div class="mins">—</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="kpi" style="margin-top:12px;">
+            <div class="box"><div class="lab">Confidence</div><div class="val">${state.confidence}</div></div>
+            <div class="box"><div class="lab">Streak</div><div class="val">${state.streak}</div></div>
+            <div class="box"><div class="lab">Status</div><div class="val">${state.timer.running ? "Live" : "Ready"}</div></div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:10px;">
+            <button class="btn primary" onclick="demoToast('Exported (demo)')">Export</button>
+            <button class="btn ghost" onclick="go('messages')">Message</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function screenProgress(){
+      if(state.role === "tutor"){
+        return `
+          <div class="grid">
+            <div class="card" style="grid-column: span 12;">
+              <div class="h3">Tutor Insights</div>
+              <div class="p">Overview of student trends and skill signals.</div>
+              <div class="kpi">
+                <div class="box"><div class="lab">Avg Confidence</div><div class="val">68</div></div>
+                <div class="box"><div class="lab">Avg Fluency</div><div class="val">106 wpm</div></div>
+                <div class="box"><div class="lab">Avg Accuracy</div><div class="val">88%</div></div>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:10px;">
+                <button class="btn primary" onclick="demoToast('Generated (demo)')">Generate Summary</button>
+                <button class="btn ghost" onclick="demoToast('Assigned (demo)')">Assign Practice</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if(state.role === "parent"){
+        return `
+          <div class="grid">
+            <div class="card" style="grid-column: span 12;">
+              <div class="h3">Parent Progress</div>
+              <div class="p">Weekly view of confidence and performance indicators.</div>
+              <div class="kpi">
+                <div class="box"><div class="lab">Confidence</div><div class="val">${state.confidence}</div></div>
+                <div class="box"><div class="lab">Accuracy</div><div class="val">91%</div></div>
+                <div class="box"><div class="lab">Stress</div><div class="val">Low</div></div>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:10px;">
+                <button class="btn primary" onclick="demoToast('Downloaded (demo)')">Download PDF</button>
+                <button class="btn ghost" onclick="demoToast('Opened (demo)')">Schedule</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid">
+          <div class="card" style="grid-column: span 8;">
+            <div class="h3">Progress</div>
+            <div class="p">Confidence and skill indicators across time.</div>
+            <div class="kpi">
+              <div class="box"><div class="lab">Confidence</div><div class="val">${state.confidence}</div></div>
+              <div class="box"><div class="lab">Fluency</div><div class="val">112 wpm</div></div>
+              <div class="box"><div class="lab">Accuracy</div><div class="val">91%</div></div>
+            </div>
+
+            <div class="card" style="margin-top:12px; background: rgba(248,250,252,.98);">
+              <div class="h3">Insights</div>
+              <div class="p">Most improved: “oa” words. Focus area: “ea” exceptions.</div>
+              <div style="display:flex; gap:10px; margin-top:10px;">
+                <button class="btn primary" onclick="demoToast('Generated (demo)')">Generate Report</button>
+                <button class="btn ghost" onclick="startTimerForStep('decode')">Practice</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 4;">
+            <div class="h3">Badges</div>
+            <div class="p">Rewards for consistency and completion.</div>
+            ${["Momentum","Rising Star","Mastery"].map(x=>`
+              <div class="step" style="cursor:default; margin-top:10px;">
+                <div class="left">
+                  <div class="badge">★</div>
+                  <div class="meta">
+                    <div class="title">${x}</div>
+                    <div class="desc">Unlocked through progress</div>
+                  </div>
+                </div>
+                <div class="mins">✓</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function screenMessages(){
+      const header = state.role==="student" ? "Inbox"
+                   : state.role==="tutor" ? "Parent Messages"
+                   : "Tutor Updates";
+      const msgs = state.role==="student" ? [
+        ["Tutor","Nice work today — keep steady pace on “ea” words."],
+        ["Cognify","Reminder: quick review game tomorrow."]
+      ] : state.role==="tutor" ? [
+        ["Parent (Aiden)","He’s more confident. Any home practice you recommend?"]
+      ] : [
+        ["Tutor","Great week. Keep short, consistent drills."]
+      ];
+
+      return `
+        <div class="grid">
+          <div class="card" style="grid-column: span 7;">
+            <div class="h3">${header}</div>
+            <div class="p">Communication history and updates.</div>
+
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:10px;">
+              ${msgs.map(m=>`
+                <div class="card" style="padding:12px; background: rgba(248,250,252,.98);">
+                  <div class="small">${m[0]}</div>
+                  <div style="margin-top:6px; font-weight:950; color: var(--ink);">${m[1]}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 5;">
+            <div class="h3">Compose</div>
+            <div class="p">Send a message.</div>
+            <textarea placeholder="Type a message…"></textarea>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+              <button class="btn primary" onclick="demoToast('Sent (demo)')">Send</button>
+              <button class="btn ghost" onclick="demoToast('Template (demo)')">Template</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function screenSettings(){
+      return `
+        <div class="grid">
+          <div class="card" style="grid-column: span 12;">
+            <div class="h3">Settings</div>
+            <div class="p">Adjust display and demo controls.</div>
+          </div>
+
+          <div class="card" style="grid-column: span 6;">
+            <div class="h3">Display</div>
+            <div class="p">Toggle calm visuals and readability enhancements.</div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn primary" onclick="toggleSanctuary()">Sanctuary</button>
+              <button class="btn ghost" onclick="toggleReadability()">Readability</button>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 6;">
+            <div class="h3">Demo</div>
+            <div class="p">Quick controls for showcasing features.</div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn primary" onclick="bumpConfidence(5); demoToast('Updated')">Boost Confidence</button>
+              <button class="btn ghost" onclick="demoToast('Exported (demo)')">Export</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function tutorDashboardCards(){
+      return `
+        <div class="card" style="grid-column: span 7;">
+          <div class="h3">Schedule</div>
+          <div class="p">4:00 Aiden • Vowel teams<br/>5:00 Maya • Fluency<br/>6:00 Noah • Output support</div>
+          <div style="margin-top:10px; display:flex; gap:10px;">
+            <button class="btn primary" onclick="demoToast('Opened (demo)')">Open Student</button>
+            <button class="btn ghost" onclick="go('progress')">Insights</button>
+          </div>
+        </div>
+        <div class="card" style="grid-column: span 5;">
+          <div class="h3">Student Snapshot</div>
+          <div class="p">${state.studentName} • Confidence ${state.confidence} • Accuracy 91%</div>
+          <div class="kpi">
+            <div class="box"><div class="lab">Top Error</div><div class="val" style="font-size:16px;">ea exceptions</div></div>
+            <div class="box"><div class="lab">Best Tool</div><div class="val" style="font-size:16px;">Multi-sensory</div></div>
+            <div class="box"><div class="lab">Next</div><div class="val" style="font-size:16px;">Short drills</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function parentDashboardCards(){
+      return `
+        <div class="card" style="grid-column: span 8;">
+          <div class="h3">Weekly Snapshot</div>
+          <div class="p">Confidence ${state.confidence} • Accuracy 91% • Stress: Low</div>
+          <div style="margin-top:10px; display:flex; gap:10px;">
+            <button class="btn primary" onclick="demoToast('Downloaded (demo)')">Download PDF</button>
+            <button class="btn ghost" onclick="demoToast('Opened (demo)')">Schedule</button>
+          </div>
+        </div>
+        <div class="card" style="grid-column: span 4;">
+          <div class="h3">Home Supports</div>
+          <div class="p">Short drills • speak answers first • celebrate effort</div>
+        </div>
+      `;
+    }
+
+    let toastTimer = null;
+    function demoToast(text){
+      let t = document.getElementById("toast");
+      if(!t){
+        t = document.createElement("div");
+        t.id = "toast";
+        t.style.position="absolute";
+        t.style.left="50%";
+        t.style.bottom="22px";
+        t.style.transform="translateX(-50%)";
+        t.style.padding="10px 12px";
+        t.style.borderRadius="999px";
+        t.style.background="rgba(255,255,255,.92)";
+        t.style.border="1px solid rgba(15,23,42,.10)";
+        t.style.boxShadow="0 12px 28px rgba(2,8,23,.18)";
+        t.style.fontWeight="950";
+        t.style.fontSize="12px";
+        t.style.color="rgba(15,23,42,.86)";
+        t.style.zIndex="999";
+        document.querySelector(".ipad").appendChild(t);
+      }
+      t.textContent = text;
+      t.style.opacity="1";
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>{ t.style.opacity="0"; }, 1100);
+    }
+
+    let built = "";
+    function addTile(x){
+      built += x;
+      const el = $("builtWord");
+      if(el) el.textContent = built || "—";
+    }
+    function resetBuilt(){
+      built = "";
+      const el = $("builtWord");
+      if(el) el.textContent = "—";
+    }
+
+    function render(){
+      setTopbar();
+      setActiveNav();
+      const content = $("content");
+      if(state.page === "dashboard") content.innerHTML = screenDashboard();
+      else if(state.page === "session") content.innerHTML = screenSessionFlow();
+      else if(state.page === "progress") content.innerHTML = screenProgress();
+      else if(state.page === "messages") content.innerHTML = screenMessages();
+      else content.innerHTML = screenSettings();
+
+      const btn = $("btnStartPause");
+      if(btn) btn.textContent = state.timer.running ? "Pause" : "Start";
+
+      const clock = $("clock");
+      if(clock && state.activeStepId){
+        const step = STEPS.find(s=>s.id===state.activeStepId);
+        const secs = state.timer.remaining || (step.mins*60);
+        clock.textContent = fmtMMSS(secs);
+      }
+    }
+
+    $("swSanctuary").classList.toggle("on", state.sanctuary);
+    $("swReadability").classList.toggle("on", state.readability);
+    render();
+  </script>
+</body>
+</html>
